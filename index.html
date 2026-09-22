@@ -1,3 +1,4 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2-Bedroom Apartment - Arlington, MA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,9 +60,9 @@
   .gallery-section h2 { font-size: 1.7rem; margin-bottom: 28px; } /* T3 */
   .gallery-outer { margin: 0 -100vw; padding: 0 100vw; margin-left: calc(-50vw + 50%); margin-right: calc(-50vw + 50%); }
   .gallery-main { position: relative; background: #000; aspect-ratio: 16/9; overflow: hidden; border-radius: 0; width: 100vw; margin-left: calc(-50vw + 50%); }
-  .photo-item { display: none; width: 100%; height: 100%; }
-  .photo-item.active { display: block; }
-  .photo-item img { width: 100%; height: 100%; object-fit: cover; object-position: center 50%; }
+  .photo-item { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+  .photo-item.active { opacity: 1; pointer-events: auto; }
+  .photo-item img { width: 100%; height: 100%; object-fit: cover; object-position: center 50%; display: block; }
   .photo-caption {
     position: absolute; bottom: 0; left: 0; right: 0;
     padding: 14px 18px;
@@ -141,17 +142,47 @@
   footer { padding: 24px 0 36px; font-size: 11px; font-weight: 500; color: var(--text-muted); border-top: 1px solid var(--line); letter-spacing: 0.09em; text-transform: uppercase; } /* T1 */
 
   @media (max-width: 600px) {
+    .wrap { padding: 0 20px; }
+    body { font-size: 16px; }
+
+    /* Hero */
+    .hero { padding: 36px 0 36px; }
+    .hero h1 { font-size: clamp(2rem, 8vw, 2.8rem); }
+
+    /* Gallery */
     .gallery-main { aspect-ratio: 4/3; }
     .photo-item img { object-position: center 50%; }
-    .gallery-nav { grid-template-columns: repeat(4, 1fr); }
-    .gallery-nav button { padding: 9px 4px; font-size: 10px; }
     .gallery-arrows { padding: 0 8px; }
     .gallery-arrows button { width: 56px; height: 56px; font-size: 24px; background: rgba(0,0,0,0.6); }
-    /* Other layout fixes */
+
+    /* Nav: single scrolling row instead of wrapping grid */
+    .gallery-nav {
+      grid-template-columns: repeat(8, 1fr);
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .gallery-nav::-webkit-scrollbar { display: none; }
+    .gallery-nav button { padding: 10px 12px; font-size: 11px; min-width: 80px; }
+
+    /* Layout / rooms */
     .room-list { grid-template-columns: 1fr; }
     .room-list div:nth-child(odd) { padding-right: 0; }
+
+    /* Details */
     .detail-row { grid-template-columns: 1fr; gap: 4px; }
+
+    /* Transit */
     .stats { grid-template-columns: 1fr; gap: 24px; }
+
+    /* Sections */
+    .layout { padding: 48px 0; }
+    .details { padding: 48px 0; }
+    .transit { padding: 48px 0; }
+    .price-section { padding: 48px 0 0; }
+    .contact { padding: 40px 0 48px; }
+    footer { padding: 20px 0 32px; }
   }
 </style>
 
@@ -327,4 +358,20 @@
     if (e.key === 'ArrowLeft') changePhoto(-1);
     if (e.key === 'ArrowRight') changePhoto(1);
   });
+
+  // Touch swipe support
+  var gallery = document.getElementById('gallery');
+  var touchStartX = 0;
+  var touchStartY = 0;
+  gallery.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  gallery.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      changePhoto(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
 </script>
